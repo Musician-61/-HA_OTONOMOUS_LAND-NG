@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sdf version="1.9">
+  <world name="pilot_arazi">
+    <!-- PX4 ile tam uyumlu fizik ve cevre ayarlari -->
+    <physics type="ode">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>250</real_time_update_rate>
+    </physics>
+    <gravity>0 0 -9.8</gravity>
+    <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+    <atmosphere type="adiabatic"/>
+    <scene>
+      <grid>false</grid>
+      <ambient>0.5 0.5 0.5 1</ambient>
+      <background>0.65 0.8 0.95 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <!-- Gunes isigi -->
+    <light name="sunUTC" type="directional">
+      <pose>0 0 500 0 0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <intensity>1.1</intensity>
+      <direction>0.2 0.5 -0.85</direction>
+      <diffuse>0.95 0.93 0.88 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <attenuation>
+        <range>2000</range>
+        <linear>0</linear>
+        <constant>1</constant>
+        <quadratic>0</quadratic>
+      </attenuation>
+    </light>
+
+    <!-- PX4 GPS / EKF2 icin referans koordinatlar -->
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>47.397971057728974</latitude_deg>
+      <longitude_deg>8.546163739800146</longitude_deg>
+      <elevation>488</elevation>
+    </spherical_coordinates>
+
+    <!-- Ana Zemin (Toprak tonlu duz arazi) -->
+    <model name="ana_zemin">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>500 500</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction><ode/></friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>500 500</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.42 0.36 0.28 1</ambient>
+            <diffuse>0.48 0.41 0.32 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- BOLGE 1: Duz Cim/Toprak Alani (0 derece) -->
+    <model name="duz_alan_0_derece">
+      <static>true</static>
+      <pose>0 10 -0.24 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>8 8 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>8 8 0.5</size></box></geometry>
+          <material>
+            <ambient>0.24 0.42 0.18 1</ambient>
+            <diffuse>0.28 0.50 0.21 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- BOLGE 2: Inise Uygun Hafif Egimli Alan (7 derece = 0.1222 rad) -->
+    <model name="egimli_alan_7_derece">
+      <static>true</static>
+      <pose>12 0 0.35 0 0.1222 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>10 10 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>10 10 0.5</size></box></geometry>
+          <material>
+            <ambient>0.24 0.42 0.18 1</ambient>
+            <diffuse>0.28 0.50 0.21 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- BOLGE 3: Egim Sinirini Asan Dik Yamac (22 derece = 0.3840 rad) -->
+    <model name="dik_alan_22_derece">
+      <static>true</static>
+      <pose>-12 0 1.60 0 -0.3840 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>10 10 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>10 10 0.5</size></box></geometry>
+          <material>
+            <ambient>0.24 0.42 0.18 1</ambient>
+            <diffuse>0.28 0.50 0.21 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- BINA 1: Ogre2 uyumlu, kiremit catili bina -->
+    <model name="bina_1">
+      <static>true</static>
+      <pose>10 18 0 0 0 0</pose>
+      <link name="link">
+        <collision name="duvar_col">
+          <pose>0 0 2.0 0 0 0</pose>
+          <geometry><box><size>8 6 4</size></box></geometry>
+        </collision>
+        <visual name="duvar_vis">
+          <pose>0 0 2.0 0 0 0</pose>
+          <geometry><box><size>8 6 4</size></box></geometry>
+          <material>
+            <ambient>0.76 0.72 0.65 1</ambient>
+            <diffuse>0.82 0.78 0.70 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <collision name="cati_sol_col">
+          <pose>0 -1.55 4.65 0.4 0 0</pose>
+          <geometry><box><size>8.4 3.5 0.25</size></box></geometry>
+        </collision>
+        <visual name="cati_sol_vis">
+          <pose>0 -1.55 4.65 0.4 0 0</pose>
+          <geometry><box><size>8.4 3.5 0.25</size></box></geometry>
+          <material>
+            <ambient>0.55 0.22 0.15 1</ambient>
+            <diffuse>0.64 0.26 0.18 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+          </material>
+        </visual>
+        <collision name="cati_sag_col">
+          <pose>0 1.55 4.65 -0.4 0 0</pose>
+          <geometry><box><size>8.4 3.5 0.25</size></box></geometry>
+        </collision>
+        <visual name="cati_sag_vis">
+          <pose>0 1.55 4.65 -0.4 0 0</pose>
+          <geometry><box><size>8.4 3.5 0.25</size></box></geometry>
+          <material>
+            <ambient>0.55 0.22 0.15 1</ambient>
+            <diffuse>0.64 0.26 0.18 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- BINA 2: Ogre2 uyumlu, koyu gri catili bina -->
+    <model name="bina_2">
+      <static>true</static>
+      <pose>-14 18 0 0 0 1.57</pose>
+      <link name="link">
+        <collision name="duvar_col">
+          <pose>0 0 2.0 0 0 0</pose>
+          <geometry><box><size>8 6 4</size></box></geometry>
+        </collision>
+        <visual name="duvar_vis">
+          <pose>0 0 2.0 0 0 0</pose>
+          <geometry><box><size>8 6 4</size></box></geometry>
+          <material>
+            <ambient>0.74 0.76 0.78 1</ambient>
+            <diffuse>0.80 0.82 0.84 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <collision name="cati_sol_col">
+          <pose>0 -1.55 4.65 0.4 0 0</pose>
+          <geometry><box><size>8.4 3.5 0.25</size></box></geometry>
+        </collision>
+        <visual name="cati_sol_vis">
+          <pose>0 -1.55 4.65 0.4 0 0</pose>
+          <geometry><box><size>8.4 3.5 0.25</size></box></geometry>
+          <material>
+            <ambient>0.28 0.30 0.34 1</ambient>
+            <diffuse>0.34 0.36 0.40 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+          </material>
+        </visual>
+        <collision name="cati_sag_col">
+          <pose>0 1.55 4.65 -0.4 0 0</pose>
+          <geometry><box><size>8.4 3.5 0.25</size></box></geometry>
+        </collision>
+        <visual name="cati_sag_vis">
+          <pose>0 1.55 4.65 -0.4 0 0</pose>
+          <geometry><box><size>8.4 3.5 0.25</size></box></geometry>
+          <material>
+            <ambient>0.28 0.30 0.34 1</ambient>
+            <diffuse>0.34 0.36 0.40 1</diffuse>
+            <specular>0.1 0.1 0.1 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Diger engeller (Sorunsuz calisan Fuel modelleri) -->
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <name>agac_1</name>
+      <pose>5 -10 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Oak tree</uri>
+      <name>agac_2</name>
+      <pose>-6 -12 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
+      <name>arac_1</name>
+      <pose>-4 9 0 0 0 0.5</pose>
+    </include>
+  </world>
+</sdf>
